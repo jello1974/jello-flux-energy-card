@@ -16,6 +16,7 @@ An animated energy-flow card for Home Assistant. Unlimited inverters (with PV st
 - **Grid, home, batteries, EV** – grid on the left, home hub in the middle, consumers and EV chargers on the right, batteries at the bottom.
 - **Consumer tree** – any depth; a parent without an entity shows the sum of its children. Collapsible.
 - **Animated** – staggered entrance, count-up numbers, flowing particles whose speed follows the power, ripple rings on active nodes, a spinning ring on the hub, animated expand/collapse.
+- **Themes** – live weather, dark, light, Home Assistant theme and neon, plus custom accent colors.
 - **Live weather background** – day/night, sun position from `sun.sun`, clouds, rain, snow, hail, fog, lightning.
 - **Solar forecast** – chips from any entities (e.g. Forecast.Solar) and an hourly chart from the Energy dashboard.
 - **Visual editor** – everything is configurable from the UI (YAML also works).
@@ -32,6 +33,13 @@ An animated energy-flow card for Home Assistant. Unlimited inverters (with PV st
 Sunny · clear night · rain · snow (plus cloudy, fog, hail and thunderstorm). The sun is placed from `sun.sun` azimuth/elevation.
 
 ![Weather variants](images/weather.png)
+
+### Themes
+Pick a theme with `theme:` – `weather` (default, live background), `dark`, `light`, `ha` (follows your Home Assistant theme) and `neon`. Override the accent colors with `colors:`.
+
+![Themes](images/themes.png)
+
+![Light and neon on a phone](images/mobile-themes.png)
 
 ### Compact mode (phones)
 Single column with animated direction arrows. Used automatically below 460 px, or force it with `mode: compact`.
@@ -75,6 +83,8 @@ title: Energy
 weather_entity: weather.home
 sun_entity: sun.sun
 mode: auto                  # auto | full | compact
+theme: weather              # weather | dark | light | ha | neon
+# colors: { solar: "#ffb300", battery: "#00e676" }
 sort_consumers: true
 
 solar:
@@ -94,7 +104,8 @@ solar:
 
 grid:
   entity: sensor.grid_power
-  energy_entity: sensor.grid_import_today
+  import_energy_entity: sensor.grid_import_today
+  export_energy_entity: sensor.grid_export_today
 
 batteries:
   - name: Battery
@@ -141,6 +152,8 @@ forecast:
 | Option | Default | Description |
 |---|---|---|
 | `title` | – | Card title |
+| `theme` | `weather` | `weather` (live background), `dark`, `light`, `ha` (Home Assistant theme), `neon` |
+| `colors` | – | Accent overrides: `solar`, `grid`, `battery`, `ev`, `home`, `load` (any CSS color) |
 | `language` | `auto` | `auto` (Home Assistant language), `en`, `ro`. Other languages fall back to English – translations are welcome as pull requests |
 | `weather_entity` | – | `weather.*` entity used for the background and temperature |
 | `sun_entity` | `sun.sun` | Sun entity (day/night and sun position) |
@@ -161,6 +174,7 @@ forecast:
 | `power_entity` | battery, EV | Power sensor |
 | `import_entity`, `export_entity` | grid | Separate sensors instead of one signed sensor |
 | `invert` | grid | Flip the sign (positive = export) |
+| `import_energy_entity`, `export_energy_entity` | grid | Energy imported / exported today (kWh), shown under the node |
 | `soc_entity` | battery, EV | State of charge (%) |
 | `charge_positive` | battery | `true` (default): positive = charging |
 | `capacity_kwh`, `min_soc` | battery | Enables "time remaining / full in" |

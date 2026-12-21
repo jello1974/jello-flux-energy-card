@@ -16,6 +16,14 @@ const COLORS = {
   other: "#a3afbd",
 };
 
+const PALETTES = {
+  weather: COLORS,
+  dark: { solar: "#ffc83d", grid: "#5aa9ff", battery: "#3ddc97", ev: "#b794ff", home: "#3fe0e6", load: "#ff86b0", other: "#9aa5b4" },
+  light: { solar: "#e69b00", grid: "#2f7fe0", battery: "#169a63", ev: "#7a4fd6", home: "#0e9aa7", load: "#d6406f", other: "#6b7686" },
+  ha: { solar: "#f5a623", grid: "#3b8ff3", battery: "#2fbf7a", ev: "#9b6dff", home: "#19b5c2", load: "#ee5f8f", other: "#8a94a3" },
+  neon: { solar: "#ffe600", grid: "#00b3ff", battery: "#00ff9d", ev: "#c77dff", home: "#00f0ff", load: "#ff2e93", other: "#8a84a8" },
+};
+
 const ICONS = {
   solar: "mdi:solar-power",
   grid: "mdi:transmission-tower",
@@ -49,6 +57,9 @@ const I18N = {
     e_subH: "Sub-consumers", e_hintSub: "Without its own entity, the power is the sum of its sub-consumers.",
     e_enableFc: "+ Enable forecast", e_disableFc: "✕ Disable forecast", e_valuesH: "Displayed values", e_addValue: "+ Value",
     e_hourlyH: "Hourly chart (optional)",
+    importedToday: "Imported", exportedToday: "Exported",
+    e_themeWeather: "Weather (live background)", e_themeDark: "Dark", e_themeLight: "Light", e_themeHa: "Home Assistant theme", e_themeNeon: "Neon",
+    e_colors: "Accent colors", e_hintColors: "Any CSS color, e.g. #ffc83d. Empty = theme default.",
     e_hintHourly: "Forecast.Solar does not expose hourly values as a sensor: tick “Use forecast from the Energy dashboard”. Alternatively: entity + attribute with hourly values.",
     e_actions: "Tap / hold actions",
     e_modeAuto: "Automatic (compact on phones)", e_modeFull: "Always full", e_modeCompact: "Always compact", e_langAuto: "Automatic (Home Assistant language)",
@@ -73,6 +84,9 @@ const I18N = {
     e_subH: "Sub-consumatori", e_hintSub: "Fără entitate proprie, consumul = suma sub-consumatorilor.",
     e_enableFc: "+ Activează prognoza", e_disableFc: "✕ Dezactivează prognoza", e_valuesH: "Valori afișate", e_addValue: "+ Valoare",
     e_hourlyH: "Grafic orar (opțional)",
+    importedToday: "Importat", exportedToday: "Exportat",
+    e_themeWeather: "Vreme (fundal live)", e_themeDark: "Întunecată", e_themeLight: "Luminoasă", e_themeHa: "Tema Home Assistant", e_themeNeon: "Neon",
+    e_colors: "Culori de accent", e_hintColors: "Orice culoare CSS, ex. #ffc83d. Gol = culoarea temei.",
     e_hintHourly: "Forecast.Solar nu expune valorile orare ca senzor: bifează „Folosește prognoza din Energy dashboard”. Alternativ: entitate + atribut cu valori pe ore.",
     e_actions: "Acțiuni la atingere / apăsare lungă",
     e_modeAuto: "Automat (compact pe telefon)", e_modeFull: "Mereu complet", e_modeCompact: "Mereu compact", e_langAuto: "Automat (limba Home Assistant)",
@@ -150,9 +164,47 @@ const fmtDur = (h) => {
 };
 
 const STYLE = `
+ha-card {
+  --jf-fg: #fff; --jf-bg: transparent;
+  --jf-node-bg: rgba(255,255,255,.10); --jf-node-bg-active: rgba(255,255,255,.14); --jf-child-bg: rgba(255,255,255,.07);
+  --jf-border: rgba(255,255,255,.17); --jf-soft: rgba(255,255,255,.22); --jf-track: rgba(255,255,255,.12); --jf-line: rgba(255,255,255,.16);
+  --jf-blur: blur(14px) saturate(1.2); --jf-tshadow: 0 1px 8px rgba(0,0,0,.3); --jf-node-shadow: none; --jf-fc-bg: rgba(255,255,255,.10);
+}
+ha-card.theme-dark {
+  --jf-fg: #e8eaed; --jf-bg: #14161b; --jf-node-bg: #1d2027; --jf-node-bg-active: #232832; --jf-child-bg: #252a33;
+  --jf-border: rgba(255,255,255,.07); --jf-soft: rgba(255,255,255,.16); --jf-track: rgba(255,255,255,.09); --jf-line: rgba(255,255,255,.10);
+  --jf-blur: none; --jf-tshadow: none; --jf-fc-bg: #1d2027;
+}
+ha-card.theme-light {
+  --jf-fg: #1b2430; --jf-bg: #f2f5f9; --jf-node-bg: #ffffff; --jf-node-bg-active: #ffffff; --jf-child-bg: #f5f7fb;
+  --jf-border: rgba(24,36,56,.08); --jf-soft: rgba(24,36,56,.18); --jf-track: rgba(24,36,56,.10); --jf-line: rgba(24,36,56,.14);
+  --jf-blur: none; --jf-tshadow: none; --jf-fc-bg: #ffffff;
+  --jf-node-shadow: 0 1px 2px rgba(24,36,56,.06), 0 6px 16px -8px rgba(24,36,56,.16);
+}
+ha-card.theme-ha {
+  --jf-fg: var(--primary-text-color, #e1e1e1); --jf-bg: var(--ha-card-background, var(--card-background-color, #1c1c1c));
+  --jf-node-bg: color-mix(in srgb, var(--primary-text-color, #fff) 6%, transparent);
+  --jf-node-bg-active: color-mix(in srgb, var(--primary-text-color, #fff) 9%, transparent);
+  --jf-child-bg: color-mix(in srgb, var(--primary-text-color, #fff) 5%, transparent);
+  --jf-border: var(--divider-color, rgba(127,127,127,.25)); --jf-soft: var(--divider-color, rgba(127,127,127,.35));
+  --jf-track: color-mix(in srgb, var(--primary-text-color, #fff) 12%, transparent);
+  --jf-line: color-mix(in srgb, var(--primary-text-color, #fff) 16%, transparent);
+  --jf-blur: none; --jf-tshadow: none; --jf-fc-bg: color-mix(in srgb, var(--primary-text-color, #fff) 6%, transparent);
+}
+ha-card.theme-neon {
+  --jf-fg: #f3f1ff; --jf-bg: radial-gradient(120% 80% at 10% 0%, #1a1038 0%, #090812 55%, #05040a 100%);
+  --jf-node-bg: rgba(18,14,36,.78); --jf-node-bg-active: rgba(28,22,56,.88); --jf-child-bg: rgba(32,26,64,.6);
+  --jf-border: rgba(160,140,255,.22); --jf-soft: rgba(190,170,255,.28); --jf-track: rgba(255,255,255,.10); --jf-line: rgba(160,140,255,.24);
+  --jf-blur: blur(6px); --jf-tshadow: 0 0 12px rgba(120,100,255,.55); --jf-fc-bg: rgba(18,14,36,.78);
+}
+.theme-neon .node { border-color: color-mix(in srgb, var(--c) 42%, transparent); }
+.theme-neon .node.active { box-shadow: 0 0 0 1px color-mix(in srgb, var(--c) 70%, transparent), 0 0 22px -2px color-mix(in srgb, var(--c) 55%, transparent); }
+.theme-neon .val { text-shadow: 0 0 10px color-mix(in srgb, var(--c) 55%, transparent); }
+.nobg .bg { display: none; }
+.sub.multi { white-space: pre-line; overflow: visible; text-overflow: clip; }
 :host { display: block; }
 ha-card {
-  position: relative; overflow: hidden; color: #fff;
+  position: relative; overflow: hidden; color: var(--jf-fg); background: var(--jf-bg);
   border-radius: 22px; border: none; isolation: isolate;
   font-family: var(--paper-font-body1_-_font-family, "Roboto", system-ui, sans-serif);
 }
@@ -190,8 +242,8 @@ ha-card {
 
 .content { position: relative; z-index: 1; padding: 16px 16px 14px; }
 .header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 14px; }
-.title { font-size: 1.25rem; font-weight: 500; letter-spacing: .1px; text-shadow: 0 1px 8px rgba(0,0,0,.3); }
-.wx { font-size: .9rem; opacity: .92; display: flex; gap: 8px; align-items: center; text-shadow: 0 1px 6px rgba(0,0,0,.35); }
+.title { font-size: 1.25rem; font-weight: 500; letter-spacing: .1px; text-shadow: var(--jf-tshadow); }
+.wx { font-size: .9rem; opacity: .92; display: flex; gap: 8px; align-items: center; text-shadow: var(--jf-tshadow); }
 .wx b { font-weight: 500; font-size: 1.05rem; }
 
 .stage {
@@ -211,25 +263,25 @@ ha-card {
 .bottom { grid-area: bottom; flex-direction: row; flex-wrap: wrap; justify-content: center; z-index: 1; }
 .bottom > .node { flex: 1 1 170px; max-width: 300px; }
 svg.links { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 0; }
-.base { fill: none; stroke: rgba(255,255,255,.16); stroke-width: 1.5; }
+.base { fill: none; stroke: var(--jf-line); stroke-width: 1.5; }
 .flow { fill: none; stroke-linecap: round; stroke-dasharray: 1 15; opacity: 0; transition: opacity .6s; animation: dash 1.2s linear infinite; filter: drop-shadow(0 0 3px currentColor); }
 .flow.on { opacity: 1; }
 @keyframes dash { to { stroke-dashoffset: -16; } }
 
 .node {
   --c: #fff; position: relative; min-width: 0;
-  background: rgba(255,255,255,.10); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2);
-  border: 1px solid rgba(255,255,255,.17); border-radius: 16px;
+  background: var(--jf-node-bg); backdrop-filter: var(--jf-blur); -webkit-backdrop-filter: var(--jf-blur);
+  border: 1px solid var(--jf-border); border-radius: 16px; box-shadow: var(--jf-node-shadow);
   transition: box-shadow .5s, background .5s, opacity .5s, transform .25s cubic-bezier(.2,.8,.2,1);
 }
 .node.hidden { display: none !important; }
-.node.active { box-shadow: 0 0 0 1px color-mix(in srgb, var(--c) 55%, transparent), 0 6px 22px -6px color-mix(in srgb, var(--c) 60%, transparent); background: rgba(255,255,255,.14); }
+.node.active { box-shadow: 0 0 0 1px color-mix(in srgb, var(--c) 55%, transparent), 0 6px 22px -6px color-mix(in srgb, var(--c) 60%, transparent); background: var(--jf-node-bg-active); }
 .node:not(.active) { opacity: .82; }
 .node.warn { box-shadow: 0 0 0 1.5px #ff5c5c, 0 6px 22px -4px rgba(255,70,70,.7); animation: warnp 1.6s ease-in-out infinite; }
 .node.warn > .head .ic, .node.low > .head .ic { background: rgba(255,90,90,.3); color: #ff7a7a; }
 @keyframes warnp { 50% { box-shadow: 0 0 0 1.5px #ff5c5c, 0 6px 30px -2px rgba(255,70,70,.95); } }
 .head { display: flex; align-items: center; gap: 9px; padding: 8px 10px; cursor: pointer; position: relative; border-radius: 16px; transition: transform .12s; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-.head:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.head:focus-visible { outline: 2px solid var(--jf-fg); outline-offset: 2px; }
 .ic { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 28%, transparent); color: var(--c); }
 .ic ha-icon { --mdc-icon-size: 20px; }
 .txt { min-width: 0; flex: 1; line-height: 1.2; }
@@ -245,17 +297,17 @@ svg.links { position: absolute; inset: 0; width: 100%; height: 100%; overflow: v
 .dir.up.on { animation-name: nudgeup; }
 @keyframes nudge { 50% { translate: 0 3px; } }
 @keyframes nudgeup { 50% { translate: 0 -3px; } }
-.bar { position: absolute; left: 10px; right: 10px; bottom: 3px; height: 2px; border-radius: 2px; background: rgba(255,255,255,.12); }
+.bar { position: absolute; left: 10px; right: 10px; bottom: 3px; height: 2px; border-radius: 2px; background: var(--jf-track); }
 .bar i { display: block; height: 100%; width: var(--pct, 0%); background: var(--c); border-radius: 2px; transition: width .6s; }
-.children { margin: 0 8px 8px 22px; padding-left: 10px; border-left: 1.5px solid rgba(255,255,255,.22); display: flex; flex-direction: column; gap: 6px; }
-.children .node { border-radius: 12px; background: rgba(255,255,255,.07); }
+.children { margin: 0 8px 8px 22px; padding-left: 10px; border-left: 1.5px solid var(--jf-soft); display: flex; flex-direction: column; gap: 6px; }
+.children .node { border-radius: 12px; background: var(--jf-child-bg); }
 .children .head { padding: 5px 8px; gap: 7px; border-radius: 12px; }
 .children .ic { width: 26px; height: 26px; } .children .ic ha-icon { --mdc-icon-size: 16px; }
 .children .val { font-size: .9rem; }
 .children .children { margin-left: 14px; }
-.children .node::before { content: ""; position: absolute; left: -11.5px; top: 18px; width: 10px; border-top: 1.5px solid rgba(255,255,255,.22); }
+.children .node::before { content: ""; position: absolute; left: -11.5px; top: 18px; width: 10px; border-top: 1.5px solid var(--jf-soft); }
 
-.hub { min-width: 150px; flex-direction: column; text-align: center; border-radius: 26px; padding: 12px 14px; --c: ${COLORS.home}; }
+.hub { min-width: 150px; flex-direction: column; text-align: center; border-radius: 26px; padding: 12px 14px; }
 .hub .head { flex-direction: column; padding: 0; gap: 4px; }
 .hub .ic { width: 42px; height: 42px; } .hub .ic ha-icon { --mdc-icon-size: 26px; }
 .hub .val { font-size: 1.6rem; font-weight: 500; }
@@ -292,15 +344,15 @@ svg.links { position: absolute; inset: 0; width: 100%; height: 100%; overflow: v
 .compact .children .txt .val { font-size: .9rem; }
 .compact .header { margin-bottom: 10px; }
 
-.fc { margin-top: 14px; padding: 10px 12px 8px; border-radius: 16px; background: rgba(255,255,255,.10); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,.17); }
+.fc { margin-top: 14px; padding: 10px 12px 8px; border-radius: 16px; background: var(--jf-fc-bg); backdrop-filter: var(--jf-blur); -webkit-backdrop-filter: var(--jf-blur); border: 1px solid var(--jf-border); }
 .fc:empty { display: none; }
 .fc h4 { margin: 0 0 8px; font-size: .85rem; font-weight: 500; opacity: .9; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px 18px; }
-.chip { line-height: 1.15; } .chip span { display: block; font-size: .72rem; opacity: .75; } .chip b { font-weight: 500; font-size: .98rem; color: ${COLORS.solar}; }
+.chip { line-height: 1.15; } .chip span { display: block; font-size: .72rem; opacity: .75; } .chip b { font-weight: 500; font-size: .98rem; color: var(--c-solar, #ffc83d); }
 .hourly { position: relative; margin-top: 10px; height: 58px; }
 .hbars { display: flex; align-items: flex-end; gap: 2px; height: 100%; }
-.hbars i { flex: 1; min-height: 2px; background: ${COLORS.solar}; border-radius: 3px 3px 0 0; }
-.hnow { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px dashed rgba(255,255,255,.85); }
+.hbars i { flex: 1; min-height: 2px; background: var(--c-solar, #ffc83d); border-radius: 3px 3px 0 0; }
+.hnow { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px dashed var(--jf-fg); }
 .hmax { position: absolute; top: -4px; right: 0; font-size: .68rem; opacity: .75; }
 .hlbl { display: flex; justify-content: space-between; font-size: .68rem; opacity: .75; margin-top: 3px; }
 
@@ -442,6 +494,8 @@ class FluxEnergyCard extends HTMLElement {
 
   _langTag() { return langOf(this._config, this._hass); }
   _t(k, v) { return tr(this._langTag(), k, v); }
+  _theme() { const t = this._config && this._config.theme; return t && PALETTES[t] ? t : "weather"; }
+  _pal() { return { ...PALETTES[this._theme()], ...((this._config && this._config.colors) || {}) }; }
 
   _extras(cfg) {
     const o = [];
@@ -489,7 +543,7 @@ class FluxEnergyCard extends HTMLElement {
   _nodeHTML(id, type, cfg, side, opts = {}) {
     this._cfgById.set(id, cfg);
     const icon = cfg.icon || ICONS[type];
-    const color = cfg.color || COLORS[type];
+    const color = cfg.color || this._pal()[type];
     const hasKids = !!(opts.children && opts.children.length);
     if (hasKids && cfg.collapsed && !this._seen.has(id)) { this._seen.add(id); this._collapsed.add(id); }
     const collapsed = hasKids && this._collapsed.has(id);
@@ -530,13 +584,14 @@ class FluxEnergyCard extends HTMLElement {
     if (c.show_other) right += this._nodeHTML("other", "other", { name: c.other_name || this._t("other") }, "right", { bar: true });
     const hub = this._nodeHTML("hub", "home", { name: this._t("home"), ...(c.home || {}) }, "mid");
 
+    const theme = this._theme(), pal = this._pal();
     const stars = Array.from({ length: 60 }, () =>
       `<i style="left:${Math.random() * 100}%;top:${Math.random() * 70}%;animation-delay:${(Math.random() * 3).toFixed(1)}s"></i>`).join("");
     const clouds = Array.from({ length: 7 }, (_, i) =>
       `<div class="c" style="top:${(2 + i * 11) % 60}%;width:${160 + (i * 53) % 140}px;height:${60 + (i * 29) % 50}px;animation-duration:${70 + (i * 17) % 60}s;animation-delay:-${(i * 19) % 70}s"></div>`).join("");
 
     this.shadowRoot.innerHTML = `<style>${STYLE}</style>
-      <ha-card>
+      <ha-card class="theme-${theme}${theme === "weather" ? "" : " nobg"}" style="--c-solar:${esc(pal.solar)}">
         <div class="bg">
           <div class="sky"></div><div class="stars">${stars}</div><div class="sun"></div><div class="moon"></div>
           <div class="clouds">${clouds}</div><div class="fog"></div><canvas></canvas><div class="flash"></div><div class="scrim"></div>
@@ -625,7 +680,9 @@ class FluxEnergyCard extends HTMLElement {
       el.style.setProperty("--rp", clamp(3.2 - Math.log10(w + 1) * 0.6, 1.1, 3.2).toFixed(2) + "s");
       if (id === "hub") el.style.setProperty("--hs", clamp(8 - Math.log10(w + 1) * 1.4, 2.5, 8).toFixed(1) + "s");
     } else valEl.textContent = val;
-    el.querySelector(".sub").textContent = sub || "";
+    const subEl = el.querySelector(".sub");
+    subEl.textContent = sub || "";
+    subEl.classList.toggle("multi", !!sub && sub.includes("\n"));
     el.classList.toggle("active", !!active);
     if (pct != null) el.style.setProperty("--pct", clamp(pct, 0, 100).toFixed(0) + "%");
     return el;
@@ -732,8 +789,15 @@ class FluxEnergyCard extends HTMLElement {
     if (c.grid) {
       if (c.grid.import_entity || c.grid.export_entity) g = (this._p(c.grid.import_entity) || 0) - (this._p(c.grid.export_entity) || 0);
       else { g = this._p(c.grid.entity) || 0; if (c.grid.invert) g = -g; }
-      const parts = [g > 1 ? this._t("import") : g < -1 ? this._t("export") : "", ...this._extras(c.grid)].filter(Boolean);
-      const el = this._setNode("grid", { val: fmtP(Math.abs(g)), w: Math.abs(g), sub: parts.join(" · "), active: Math.abs(g) > 1 });
+      const dirTxt = g > 1 ? this._t("import") : g < -1 ? this._t("export") : "";
+      let gridSub;
+      if (c.grid.import_energy_entity || c.grid.export_energy_entity) {
+        const tot = [];
+        if (c.grid.import_energy_entity) tot.push(`${this._t("importedToday")} ${this._fmtState(c.grid.import_energy_entity)}`);
+        if (c.grid.export_energy_entity) tot.push(`${this._t("exportedToday")} ${this._fmtState(c.grid.export_energy_entity)}`);
+        gridSub = [dirTxt, tot.join(" · ")].filter(Boolean).join("\n");
+      } else gridSub = [dirTxt, ...this._extras(c.grid)].filter(Boolean).join(" · ");
+      const el = this._setNode("grid", { val: fmtP(Math.abs(g)), w: Math.abs(g), sub: gridSub, active: Math.abs(g) > 1 });
       this._applyGuards(el, c.grid, Math.abs(g));
       flows.push({ id: "grid", dir: g >= 0 ? "in" : "out", w: Math.abs(g) });
     }
@@ -892,6 +956,12 @@ class FluxEnergyCard extends HTMLElement {
     const sun = c.sun_entity ? h.states[c.sun_entity] : null;
     const night = pv.night != null ? !!pv.night : sun ? sun.state === "below_horizon" : false;
     const sc = SCENES[cond] || SCENES.cloudy;
+    if (this._theme() !== "weather") {
+      clearTimeout(this._flashT);
+      this._parts = []; this._mode = "off";
+      this._setWx(cond, wEnt);
+      return;
+    }
 
     const [g1, g2] = SKY[sc.sky][night ? 1 : 0];
     const bg = this._bg;
@@ -928,6 +998,10 @@ class FluxEnergyCard extends HTMLElement {
       this._flashT = setTimeout(fire, 1500 + Math.random() * 3000);
     }
 
+    this._setWx(cond, wEnt);
+  }
+
+  _setWx(cond, wEnt) {
     const t = wEnt && wEnt.attributes.temperature != null ? `<b>${Math.round(wEnt.attributes.temperature)}°</b>` : "";
     this.shadowRoot.querySelector(".wx").innerHTML = `${t}<span>${esc((I18N[String(this._langTag()).toLowerCase().split("-")[0]] || I18N.en).cond[cond] || I18N.en.cond[cond] || cond)}</span>`;
   }
@@ -1076,12 +1150,16 @@ const S_GENERAL = (t) => [
     { value: "auto", label: t("e_modeAuto") },
     { value: "full", label: t("e_modeFull") },
     { value: "compact", label: t("e_modeCompact") }] } } },
+  { name: "theme", selector: { select: { mode: "dropdown", options: [
+    { value: "weather", label: t("e_themeWeather") }, { value: "dark", label: t("e_themeDark") }, { value: "light", label: t("e_themeLight") },
+    { value: "ha", label: t("e_themeHa") }, { value: "neon", label: t("e_themeNeon") }] } } },
   { name: "language", selector: { select: { mode: "dropdown", options: [
     { value: "auto", label: t("e_langAuto") }, { value: "en", label: "English" }, { value: "ro", label: "Română" }] } } },
   B("show_other"), T("other_name"), B("sort_consumers"), B("animations"),
 ];
 const S_HOME = [T("name"), E("entity"), IC];
-const S_GRID = [T("name"), E("entity"), E("import_entity"), E("export_entity"), B("invert"), E("energy_entity"), IC];
+const S_GRID = [T("name"), E("entity"), E("import_entity"), E("export_entity"), B("invert"), E("import_energy_entity"), E("export_energy_entity"), E("energy_entity"), IC];
+const S_COLORS = [T("solar"), T("grid"), T("battery"), T("ev"), T("home"), T("load")];
 const S_SOLAR = [T("name"), E("entity"), IC, N("peak_power", "W"), E("energy_entity"), E("forecast_entity"), B("collapsed")];
 const S_STRING = [T("name"), E("entity"), E("voltage_entity"), E("current_entity"), N("peak_power", "W"), IC];
 const S_BAT = [T("name"), E("power_entity"), E("soc_entity"), B("charge_positive"), N("capacity_kwh", "kWh", 10000), N("min_soc", "%", 100), N("low_soc", "%", 100), E("energy_entity"), IC];
@@ -1096,7 +1174,7 @@ const S_FCI = [T("name"), E("entity")];
 const S_HOURLY = [B("energy"), E("entity"), T("attribute"), T("entry_id")];
 
 const DEFAULTS = {
-  general: { mode: "auto", language: "auto", show_other: true, sun_entity: "sun.sun", animations: true },
+  general: { mode: "auto", theme: "weather", language: "auto", show_other: true, sun_entity: "sun.sun", animations: true },
   bat: { charge_positive: true },
 };
 
@@ -1104,7 +1182,8 @@ const LABELS = {
   en: {
     title: "Title", weather_entity: "Weather entity", sun_entity: "Sun entity", mode: "Display mode", language: "Language",
     show_other: "Show “Other loads”", other_name: "“Other loads” name", sort_consumers: "Sort consumers by power", animations: "Animations",
-    name: "Name", entity: "Entity (power)", icon: "Icon", import_entity: "Import entity", export_entity: "Export entity",
+    name: "Name", entity: "Entity (power)", icon: "Icon", import_entity: "Import entity", export_entity: "Export entity", import_energy_entity: "Energy imported today (kWh)", export_energy_entity: "Energy exported today (kWh)",
+    theme: "Theme", solar: "Solar", grid: "Grid", battery: "Battery", ev: "EV charger", home: "Home hub", load: "Consumers",
     invert: "Invert sign (positive = export)", energy_entity: "Energy today (kWh)", forecast_entity: "Forecast today",
     peak_power: "Peak power (W)", collapsed: "Collapsed by default", voltage_entity: "Voltage entity", current_entity: "Current entity",
     power_entity: "Power entity", soc_entity: "State of charge entity (%)", charge_positive: "Positive = charging",
@@ -1115,7 +1194,8 @@ const LABELS = {
   ro: {
     title: "Titlu", weather_entity: "Entitate vreme", sun_entity: "Entitate soare", mode: "Mod afișare", language: "Limbă",
     show_other: "Arată „Alte consumuri”", other_name: "Nume „Alte consumuri”", sort_consumers: "Sortează consumatorii după putere", animations: "Animații",
-    name: "Nume", entity: "Entitate (putere)", icon: "Pictogramă", import_entity: "Entitate import", export_entity: "Entitate export",
+    name: "Nume", entity: "Entitate (putere)", icon: "Pictogramă", import_entity: "Entitate import", export_entity: "Entitate export", import_energy_entity: "Energie importată azi (kWh)", export_energy_entity: "Energie exportată azi (kWh)",
+    theme: "Temă", solar: "Solar", grid: "Rețea", battery: "Baterie", ev: "Stație auto", home: "Casă (hub)", load: "Consumatori",
     invert: "Inversează semnul (pozitiv = export)", energy_entity: "Energie azi (kWh)", forecast_entity: "Prognoză azi",
     peak_power: "Putere de vârf (W)", collapsed: "Pliat implicit", voltage_entity: "Entitate tensiune", current_entity: "Entitate curent",
     power_entity: "Entitate putere", soc_entity: "Entitate nivel (%)", charge_positive: "Pozitiv = se încarcă",
@@ -1285,6 +1365,12 @@ class FluxEnergyCardEditor extends HTMLElement {
       const [f] = this._formGroup(c, [S_GENERAL((k) => this._t(k))], DEFAULTS.general);
       b.append(f);
       b.append(this._el("div", "hint", this._t("e_hintCompact")));
+    });
+
+    section("colors", this._t("e_colors"), (b) => {
+      c.colors = c.colors || {};
+      const [f] = this._formGroup(c.colors, [S_COLORS]);
+      b.append(f, this._el("div", "hint", this._t("e_hintColors")));
     });
 
     section("home", this._t("e_home"), (b) => {
