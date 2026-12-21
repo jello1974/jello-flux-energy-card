@@ -1,7 +1,8 @@
 # Changelog
 
 ## 1.3.0
-- **Themes**: `weather` (default), `dark`, `light`, `ha`, `neon`, plus `colors` to override accents.
+- **Themes**: `weather` (default), `dark`, `light`, `ha`, `neon`, plus `colors` to override accents. The sky behind the cards is the original live day / night background on every theme (`sky: full | tint | off`).
+- Visual editor: new **Appearance** section with theme, sky background, animations and accent colors.
 - Grid: `import_energy_entity` and `export_energy_entity` show energy imported and exported today.
 - Renamed to **Jello Flux Energy Card** (`custom:jello-flux-energy-card`). The old `custom:flux-energy-card` type still works as an alias.
 - Animations: staggered entrance, count-up numbers, ripple rings on active nodes, charging/discharging icon states, spinning ring on the home hub whose speed follows the load, animated expand/collapse of sub-trees, one-time grow animation for the forecast chart. Respects `prefers-reduced-motion`; `animations: false` turns them off.

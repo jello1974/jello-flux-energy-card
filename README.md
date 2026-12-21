@@ -16,7 +16,7 @@ An animated energy-flow card for Home Assistant. Unlimited inverters (with PV st
 - **Grid, home, batteries, EV** – grid on the left, home hub in the middle, consumers and EV chargers on the right, batteries at the bottom.
 - **Consumer tree** – any depth; a parent without an entity shows the sum of its children. Collapsible.
 - **Animated** – staggered entrance, count-up numbers, flowing particles whose speed follows the power, ripple rings on active nodes, a spinning ring on the hub, animated expand/collapse.
-- **Themes** – live weather, dark, light, Home Assistant theme and neon, plus custom accent colors.
+- **Themes** – weather, dark, light, Home Assistant theme and neon, all on top of the live day / night sky, plus custom accent colors.
 - **Live weather background** – day/night, sun position from `sun.sun`, clouds, rain, snow, hail, fog, lightning.
 - **Solar forecast** – chips from any entities (e.g. Forecast.Solar) and an hourly chart from the Energy dashboard.
 - **Visual editor** – everything is configurable from the UI (YAML also works).
@@ -35,11 +35,16 @@ Sunny · clear night · rain · snow (plus cloudy, fog, hail and thunderstorm). 
 ![Weather variants](images/weather.png)
 
 ### Themes
-Pick a theme with `theme:` – `weather` (default, live background), `dark`, `light`, `ha` (follows your Home Assistant theme) and `neon`. Override the accent colors with `colors:`.
+Pick a theme with `theme:` – `weather` (default), `dark`, `light`, `ha` (follows your Home Assistant theme) and `neon`. The theme styles the cards; the **sky behind them is the original live background** – day / night gradient, sun placed from `sun.sun`, moon and stars, clouds, rain, snow, hail, fog, lightning. Override the accent colors with `colors:`. Everything is in the visual editor under **Appearance**.
 
 ![Themes](images/themes.png)
 
 ![Light and neon on a phone](images/mobile-themes.png)
+
+### Sky background
+`sky: full` (default) is the original day / night sky on every theme. `sky: tint` keeps the theme background with a subtle sky tint and the weather effects on top, and `sky: off` gives a plain themed card. Left to right: `full`, `tint`, `off` (light theme).
+
+![Sky modes](images/sky-modes.png)
 
 ### Compact mode (phones)
 Single column with animated direction arrows. Used automatically below 460 px, or force it with `mode: compact`.
@@ -84,6 +89,7 @@ weather_entity: weather.home
 sun_entity: sun.sun
 mode: auto                  # auto | full | compact
 theme: weather              # weather | dark | light | ha | neon
+sky: full                   # full | tint | off
 # colors: { solar: "#ffb300", battery: "#00e676" }
 sort_consumers: true
 
@@ -152,7 +158,8 @@ forecast:
 | Option | Default | Description |
 |---|---|---|
 | `title` | – | Card title |
-| `theme` | `weather` | `weather` (live background), `dark`, `light`, `ha` (Home Assistant theme), `neon` |
+| `theme` | `weather` | `weather` (full-colour sky), `dark`, `light`, `ha` (Home Assistant theme), `neon` |
+| `sky` | `full` | Sky behind the cards: `full` (original day / night sky), `tint` (subtle tint over the theme background), `off` (plain theme background). Always `full` for the `weather` theme |
 | `colors` | – | Accent overrides: `solar`, `grid`, `battery`, `ev`, `home`, `load` (any CSS color) |
 | `language` | `auto` | `auto` (Home Assistant language), `en`, `ro`. Other languages fall back to English – translations are welcome as pull requests |
 | `weather_entity` | – | `weather.*` entity used for the background and temperature |
